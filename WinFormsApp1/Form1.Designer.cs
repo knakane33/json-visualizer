@@ -32,6 +32,7 @@ partial class Form1
         selectJsonFileButton = new Button();
         filePathTextBox = new TextBox();
         contentSplitContainer = new SplitContainer();
+        searchTextBox = new TextBox();
         jsonTreeView = new TreeView();
         jsonTextBox = new TextBox();
         openJsonFileDialog = new OpenFileDialog();
@@ -69,6 +70,7 @@ partial class Form1
         // contentSplitContainer.Panel1
         // 
         contentSplitContainer.Panel1.Controls.Add(jsonTreeView);
+        contentSplitContainer.Panel1.Controls.Add(searchTextBox);
         // 
         // contentSplitContainer.Panel2
         // 
@@ -77,13 +79,23 @@ partial class Form1
         contentSplitContainer.SplitterDistance = 258;
         contentSplitContainer.TabIndex = 2;
         // 
+        // searchTextBox
+        // 
+        searchTextBox.Dock = DockStyle.Top;
+        searchTextBox.Location = new Point(0, 0);
+        searchTextBox.Name = "searchTextBox";
+        searchTextBox.PlaceholderText = "検索してフィルタ";
+        searchTextBox.Size = new Size(258, 23);
+        searchTextBox.TabIndex = 0;
+        searchTextBox.TextChanged += searchTextBox_TextChanged;
+        // 
         // jsonTreeView
         // 
         jsonTreeView.Dock = DockStyle.Fill;
-        jsonTreeView.Location = new Point(0, 0);
+        jsonTreeView.Location = new Point(0, 23);
         jsonTreeView.Name = "jsonTreeView";
-        jsonTreeView.Size = new Size(258, 382);
-        jsonTreeView.TabIndex = 0;
+        jsonTreeView.Size = new Size(258, 359);
+        jsonTreeView.TabIndex = 1;
         // 
         // jsonTextBox
         // 
@@ -122,6 +134,7 @@ partial class Form1
     private Button selectJsonFileButton;
     private TextBox filePathTextBox;
     private SplitContainer contentSplitContainer;
+    private TextBox searchTextBox;
     private TreeView jsonTreeView;
     private TextBox jsonTextBox;
     private OpenFileDialog openJsonFileDialog;

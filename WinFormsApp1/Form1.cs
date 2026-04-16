@@ -4,6 +4,8 @@ namespace WinFormsApp1;
 
 public partial class Form1 : Form
 {
+    private JsonElement? currentJsonRoot;
+
     public Form1()
     {
         InitializeComponent();
@@ -20,13 +22,14 @@ public partial class Form1 : Form
         {
             var json = await File.ReadAllTextAsync(openJsonFileDialog.FileName);
             using var document = JsonDocument.Parse(json);
+            currentJsonRoot = document.RootElement.Clone();
 
             filePathTextBox.Text = openJsonFileDialog.FileName;
             jsonTextBox.Text = JsonSerializer.Serialize(document.RootElement, new JsonSerializerOptions
             {
                 WriteIndented = true,
             });
-            LoadJsonTree(document.RootElement);
+            ApplyTreeFilter();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
         {
@@ -39,16 +42,88 @@ public partial class Form1 : Form
         }
     }
 
-    private void LoadJsonTree(JsonElement rootElement)
+    private void searchTextBox_TextChanged(object sender, EventArgs e)
     {
+        ApplyTreeFilter();
+    }
+
+    private void ApplyTreeFilter()
+    {
+        if (!currentJsonRoot.HasValue)
+        {
+            jsonTreeView.Nodes.Clear();
+            return;
+        }
+
+        var filterTerms = searchTextBox.Text
+            .Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
         jsonTreeView.BeginUpdate();
         jsonTreeView.Nodes.Clear();
 
-        var rootNode = CreateTreeNode("root", rootElement);
-        jsonTreeView.Nodes.Add(rootNode);
-        rootNode.Expand();
+        var rootNode = TryCreateFilteredTreeNode("root", currentJsonRoot.Value, filterTerms);
+        if (rootNode is not null)
+        {
+            jsonTreeView.Nodes.Add(rootNode);
+            if (filterTerms.Length == 0)
+            {
+                rootNode.Expand();
+            }
+            else
+            {
+                rootNode.ExpandAll();
+            }
+        }
 
         jsonTreeView.EndUpdate();
+    }
+
+    private static TreeNode? TryCreateFilteredTreeNode(string name, JsonElement element, string[] filterTerms)
+    {
+        if (filterTerms.Length == 0)
+        {
+            return CreateTreeNode(name, element);
+        }
+
+        var nodeText = FormatNodeText(name, element);
+        var matchesCurrentNode = filterTerms.Any(term =>
+            nodeText.Contains(term, StringComparison.CurrentCultureIgnoreCase));
+        if (matchesCurrentNode && element.ValueKind is JsonValueKind.Object or JsonValueKind.Array)
+        {
+            return CreateTreeNode(name, element);
+        }
+
+        var node = new TreeNode(nodeText);
+
+        switch (element.ValueKind)
+        {
+            case JsonValueKind.Object:
+                foreach (var property in element.EnumerateObject())
+                {
+                    var childNode = TryCreateFilteredTreeNode(property.Name, property.Value, filterTerms);
+                    if (childNode is not null)
+                    {
+                        node.Nodes.Add(childNode);
+                    }
+                }
+                break;
+
+            case JsonValueKind.Array:
+                var index = 0;
+                foreach (var item in element.EnumerateArray())
+                {
+                    var childNode = TryCreateFilteredTreeNode($"[{index}]", item, filterTerms);
+                    if (childNode is not null)
+                    {
+                        node.Nodes.Add(childNode);
+                    }
+
+                    index++;
+                }
+                break;
+        }
+
+        return matchesCurrentNode || node.Nodes.Count > 0 ? node : null;
     }
 
     private static TreeNode CreateTreeNode(string name, JsonElement element)
