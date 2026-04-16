@@ -56,7 +56,7 @@ public partial class Form1 : Form
         }
 
         var filterTerms = searchTextBox.Text
-            .Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            .Split([' ', '\t', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
         jsonTreeView.BeginUpdate();
         jsonTreeView.Nodes.Clear();
@@ -86,8 +86,7 @@ public partial class Form1 : Form
         }
 
         var nodeText = FormatNodeText(name, element);
-        var matchesCurrentNode = filterTerms.Any(term =>
-            nodeText.Contains(term, StringComparison.CurrentCultureIgnoreCase));
+        var matchesCurrentNode = MatchesPropertyName(name, filterTerms);
         if (matchesCurrentNode && element.ValueKind is JsonValueKind.Object or JsonValueKind.Array)
         {
             return CreateTreeNode(name, element);
@@ -124,6 +123,11 @@ public partial class Form1 : Form
         }
 
         return matchesCurrentNode || node.Nodes.Count > 0 ? node : null;
+    }
+
+    private static bool MatchesPropertyName(string name, string[] filterTerms)
+    {
+        return filterTerms.Any(term => string.Equals(name, term, StringComparison.CurrentCultureIgnoreCase));
     }
 
     private static TreeNode CreateTreeNode(string name, JsonElement element)
