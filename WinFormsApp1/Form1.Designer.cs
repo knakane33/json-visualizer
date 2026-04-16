@@ -31,8 +31,14 @@ partial class Form1
         components = new System.ComponentModel.Container();
         selectJsonFileButton = new Button();
         filePathTextBox = new TextBox();
+        contentSplitContainer = new SplitContainer();
+        jsonTreeView = new TreeView();
         jsonTextBox = new TextBox();
         openJsonFileDialog = new OpenFileDialog();
+        ((System.ComponentModel.ISupportInitialize)contentSplitContainer).BeginInit();
+        contentSplitContainer.Panel1.SuspendLayout();
+        contentSplitContainer.Panel2.SuspendLayout();
+        contentSplitContainer.SuspendLayout();
         SuspendLayout();
         // 
         // selectJsonFileButton
@@ -54,17 +60,41 @@ partial class Form1
         filePathTextBox.Size = new Size(638, 23);
         filePathTextBox.TabIndex = 1;
         // 
+        // contentSplitContainer
+        // 
+        contentSplitContainer.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+        contentSplitContainer.Location = new Point(12, 56);
+        contentSplitContainer.Name = "contentSplitContainer";
+        // 
+        // contentSplitContainer.Panel1
+        // 
+        contentSplitContainer.Panel1.Controls.Add(jsonTreeView);
+        // 
+        // contentSplitContainer.Panel2
+        // 
+        contentSplitContainer.Panel2.Controls.Add(jsonTextBox);
+        contentSplitContainer.Size = new Size(776, 382);
+        contentSplitContainer.SplitterDistance = 258;
+        contentSplitContainer.TabIndex = 2;
+        // 
+        // jsonTreeView
+        // 
+        jsonTreeView.Dock = DockStyle.Fill;
+        jsonTreeView.Location = new Point(0, 0);
+        jsonTreeView.Name = "jsonTreeView";
+        jsonTreeView.Size = new Size(258, 382);
+        jsonTreeView.TabIndex = 0;
+        // 
         // jsonTextBox
         // 
-        jsonTextBox.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+        jsonTextBox.Dock = DockStyle.Fill;
         jsonTextBox.Font = new Font("Cascadia Mono", 10F);
-        jsonTextBox.Location = new Point(12, 56);
         jsonTextBox.Multiline = true;
         jsonTextBox.Name = "jsonTextBox";
         jsonTextBox.ReadOnly = true;
         jsonTextBox.ScrollBars = ScrollBars.Both;
-        jsonTextBox.Size = new Size(776, 382);
-        jsonTextBox.TabIndex = 2;
+        jsonTextBox.Size = new Size(514, 382);
+        jsonTextBox.TabIndex = 0;
         jsonTextBox.WordWrap = false;
         // 
         // openJsonFileDialog
@@ -74,10 +104,15 @@ partial class Form1
         openJsonFileDialog.Title = "JSONファイルを選択";
         AutoScaleMode = AutoScaleMode.Font;
         ClientSize = new Size(800, 450);
-        Controls.Add(jsonTextBox);
+        Controls.Add(contentSplitContainer);
         Controls.Add(filePathTextBox);
         Controls.Add(selectJsonFileButton);
         Text = "Form1";
+        contentSplitContainer.Panel1.ResumeLayout(false);
+        contentSplitContainer.Panel2.ResumeLayout(false);
+        contentSplitContainer.Panel2.PerformLayout();
+        ((System.ComponentModel.ISupportInitialize)contentSplitContainer).EndInit();
+        contentSplitContainer.ResumeLayout(false);
         ResumeLayout(false);
         PerformLayout();
     }
@@ -86,6 +121,8 @@ partial class Form1
 
     private Button selectJsonFileButton;
     private TextBox filePathTextBox;
+    private SplitContainer contentSplitContainer;
+    private TreeView jsonTreeView;
     private TextBox jsonTextBox;
     private OpenFileDialog openJsonFileDialog;
 }
