@@ -47,6 +47,11 @@ public partial class Form1 : Form
         ApplyTreeFilter();
     }
 
+    private void excludeTextBox_TextChanged(object sender, EventArgs e)
+    {
+        ApplyTreeFilter();
+    }
+
     private void ApplyTreeFilter()
     {
         if (!currentJsonRoot.HasValue)
@@ -57,15 +62,17 @@ public partial class Form1 : Form
 
         var filterTerms = searchTextBox.Text
             .Split([' ', '\t', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var excludeTerms = excludeTextBox.Text
+            .Split([' ', '\t', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
         jsonTreeView.BeginUpdate();
         jsonTreeView.Nodes.Clear();
 
-        var rootNode = TryCreateFilteredTreeNode("root", currentJsonRoot.Value, filterTerms);
+        var rootNode = TryCreateFilteredTreeNode("root", currentJsonRoot.Value, filterTerms, excludeTerms);
         if (rootNode is not null)
         {
             jsonTreeView.Nodes.Add(rootNode);
-            if (filterTerms.Length == 0)
+            if (filterTerms.Length == 0 && excludeTerms.Length == 0)
             {
                 rootNode.Expand();
             }
@@ -78,28 +85,25 @@ public partial class Form1 : Form
         jsonTreeView.EndUpdate();
     }
 
-    private static TreeNode? TryCreateFilteredTreeNode(string name, JsonElement element, string[] filterTerms)
+    private static TreeNode? TryCreateFilteredTreeNode(string name, JsonElement element, string[] filterTerms, string[] excludeTerms, bool includeDescendants = false)
     {
-        if (filterTerms.Length == 0)
+        if (!string.Equals(name, "root", StringComparison.Ordinal) && MatchesPropertyName(name, excludeTerms))
         {
-            return CreateTreeNode(name, element);
+            return null;
         }
 
         var nodeText = FormatNodeText(name, element);
-        var matchesCurrentNode = MatchesPropertyName(name, filterTerms);
-        if (matchesCurrentNode && element.ValueKind is JsonValueKind.Object or JsonValueKind.Array)
-        {
-            return CreateTreeNode(name, element);
-        }
-
         var node = new TreeNode(nodeText);
+        var matchesCurrentNode = includeDescendants || filterTerms.Length == 0 || MatchesPropertyName(name, filterTerms);
+        var includeChildren = includeDescendants || filterTerms.Length == 0 ||
+            (matchesCurrentNode && element.ValueKind is JsonValueKind.Object or JsonValueKind.Array);
 
         switch (element.ValueKind)
         {
             case JsonValueKind.Object:
                 foreach (var property in element.EnumerateObject())
                 {
-                    var childNode = TryCreateFilteredTreeNode(property.Name, property.Value, filterTerms);
+                    var childNode = TryCreateFilteredTreeNode(property.Name, property.Value, filterTerms, excludeTerms, includeChildren);
                     if (childNode is not null)
                     {
                         node.Nodes.Add(childNode);
@@ -111,7 +115,7 @@ public partial class Form1 : Form
                 var index = 0;
                 foreach (var item in element.EnumerateArray())
                 {
-                    var childNode = TryCreateFilteredTreeNode($"[{index}]", item, filterTerms);
+                    var childNode = TryCreateFilteredTreeNode($"[{index}]", item, filterTerms, excludeTerms, includeChildren);
                     if (childNode is not null)
                     {
                         node.Nodes.Add(childNode);

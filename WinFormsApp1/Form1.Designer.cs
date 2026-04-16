@@ -33,6 +33,7 @@ partial class Form1
         filePathTextBox = new TextBox();
         contentSplitContainer = new SplitContainer();
         searchTextBox = new TextBox();
+        excludeTextBox = new TextBox();
         jsonTreeView = new TreeView();
         jsonTextBox = new TextBox();
         openJsonFileDialog = new OpenFileDialog();
@@ -70,6 +71,7 @@ partial class Form1
         // contentSplitContainer.Panel1
         // 
         contentSplitContainer.Panel1.Controls.Add(jsonTreeView);
+        contentSplitContainer.Panel1.Controls.Add(excludeTextBox);
         contentSplitContainer.Panel1.Controls.Add(searchTextBox);
         // 
         // contentSplitContainer.Panel2
@@ -89,13 +91,23 @@ partial class Form1
         searchTextBox.TabIndex = 0;
         searchTextBox.TextChanged += searchTextBox_TextChanged;
         // 
+        // excludeTextBox
+        // 
+        excludeTextBox.Dock = DockStyle.Top;
+        excludeTextBox.Location = new Point(0, 23);
+        excludeTextBox.Name = "excludeTextBox";
+        excludeTextBox.PlaceholderText = "除外するプロパティ";
+        excludeTextBox.Size = new Size(520, 23);
+        excludeTextBox.TabIndex = 1;
+        excludeTextBox.TextChanged += excludeTextBox_TextChanged;
+        // 
         // jsonTreeView
         // 
         jsonTreeView.Dock = DockStyle.Fill;
-        jsonTreeView.Location = new Point(0, 23);
+        jsonTreeView.Location = new Point(0, 46);
         jsonTreeView.Name = "jsonTreeView";
-        jsonTreeView.Size = new Size(520, 809);
-        jsonTreeView.TabIndex = 1;
+        jsonTreeView.Size = new Size(520, 786);
+        jsonTreeView.TabIndex = 2;
         // 
         // jsonTextBox
         // 
@@ -135,6 +147,7 @@ partial class Form1
     private TextBox filePathTextBox;
     private SplitContainer contentSplitContainer;
     private TextBox searchTextBox;
+    private TextBox excludeTextBox;
     private TreeView jsonTreeView;
     private TextBox jsonTextBox;
     private OpenFileDialog openJsonFileDialog;
